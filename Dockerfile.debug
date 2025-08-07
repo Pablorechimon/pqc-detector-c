@@ -1,0 +1,31 @@
+# Dockerfile for PQC Detector in C - Debug Version
+# For debugging TLS handshake issues
+
+FROM alpine:latest
+
+# Install build dependencies and runtime libraries
+RUN apk add --no-cache \
+    gcc \
+    musl-dev \
+    make \
+    && rm -rf /var/cache/apk/*
+
+# Create app directory
+WORKDIR /app
+
+# Copy source code
+COPY src/ ./src/
+COPY Makefile .
+
+# Build the detector with debug flags
+RUN make clean && CFLAGS="-Wall -Wextra -g -DDEBUG -std=c99 -D_DEFAULT_SOURCE -D_BSD_SOURCE" make
+
+# Create non-root user for security
+RUN adduser -D -s /bin/sh pqcuser
+USER pqcuser
+
+# Default entrypoint
+ENTRYPOINT ["./pqc-detector"]
+
+# Default command shows help
+CMD ["-h"]
